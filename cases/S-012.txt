@@ -1,0 +1,25 @@
+FORM
+Company: Hartmann Logistik GmbH & Co. KG
+Address: Hauptstraße 62, 26516 Münster
+USt-IdNr.: DE208713567
+IBAN: DE52 3704 0044 7990 7511 63
+Contact: dispo@hartmann-logistik.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Münster
+Firma: Hartmann Logistik GmbH & Co. KG
+Sitz: Münster
+Geschäftsführer: Eva Hartmann
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Hartmann Logistik GmbH & Co. KG
+IBAN: DE52 3704 0044 7990 7511 63
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Münster
+Steuerpflichtiger: Hartmann Logistik GmbH & Co. KG
+USt-IdNr.: DE208713567

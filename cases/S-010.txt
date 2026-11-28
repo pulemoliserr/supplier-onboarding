@@ -1,0 +1,25 @@
+FORM
+Company: Dornfeld Industrial Export GmbH
+Address: Hauptstraße 43, 39336 Frankfurt
+USt-IdNr.: DE385280849
+IBAN: DE37 3704 0044 1485 2538 88
+Contact: trade@dornfeld-export.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Frankfurt
+Firma: Dornfeld Industrial Export GmbH
+Sitz: Frankfurt
+Geschäftsführer: Anja Dornfeld
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Dornfeld Industrial Export GmbH
+IBAN: DE37 3704 0044 1485 2538 88
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Frankfurt
+Steuerpflichtiger: Dornfeld Industrial Export GmbH
+USt-IdNr.: DE385280849

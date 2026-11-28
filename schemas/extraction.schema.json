@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction.schema.json",
+  "title": "Agent 1 (Intake) output: extraction, v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "company_name",
+    "vat_id",
+    "iban",
+    "contact_email",
+    "documents_present",
+    "evidence",
+    "confidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^S-[0-9]{3}$",
+      "description": "Test case ID, S-001 to S-015"
+    },
+    "company_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "vat_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}[0-9A-Z]+$",
+      "description": "Uppercase, no spaces; raw text goes in evidence"
+    },
+    "iban": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}[0-9]{2}[0-9A-Z]+$",
+      "description": "Uppercase, no spaces"
+    },
+    "contact_email": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "documents_present": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "trade_register",
+          "bank_confirmation",
+          "tax_certificate"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "company_name",
+        "vat_id",
+        "iban",
+        "contact_email"
+      ],
+      "properties": {
+        "company_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Word-for-word span from the application, null if the field is null"
+        },
+        "vat_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Word-for-word span from the application, null if the field is null"
+        },
+        "iban": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Word-for-word span from the application, null if the field is null"
+        },
+        "contact_email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Word-for-word span from the application, null if the field is null"
+        }
+      }
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "description": "high: all fields clearly present; medium: at least one field uncertain; low: a field missing or ambiguous"
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision.schema.json",
+  "title": "Agent 2 (Review) output: decision, v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "decision",
+    "reason_codes",
+    "tools_called",
+    "confidence",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^S-[0-9]{3}$"
+    },
+    "decision": {
+      "enum": [
+        "ok",
+        "missing_items",
+        "flagged"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "MISSING_TRADE_REGISTER",
+          "MISSING_BANK_CONFIRMATION",
+          "MISSING_TAX_CERTIFICATE",
+          "MISSING_FIELD",
+          "VAT_FORMAT_INVALID",
+          "IBAN_INVALID",
+          "SANCTIONS_EXACT",
+          "SANCTIONS_NEAR",
+          "DUPLICATE_SUPPLIER",
+          "BLOCKED_SUPPLIER",
+          "CHECK_NOT_RUN",
+          "EVIDENCE_NOT_FOUND",
+          "TEXT_CONVERSION_FAILED"
+        ]
+      }
+    },
+    "tools_called": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "lookup_supplier",
+          "check_sanctions"
+        ]
+      },
+      "description": "Tools called by the host code (v1.1: always both, unless a check could not run)"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One paragraph for Maria; every reason must match a reason code"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "missing_items"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "MISSING_TRADE_REGISTER",
+                "MISSING_BANK_CONFIRMATION",
+                "MISSING_TAX_CERTIFICATE",
+                "MISSING_FIELD"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "flagged"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "minItems": 1,
+            "contains": {
+              "enum": [
+                "VAT_FORMAT_INVALID",
+                "IBAN_INVALID",
+                "SANCTIONS_EXACT",
+                "SANCTIONS_NEAR",
+                "DUPLICATE_SUPPLIER",
+                "BLOCKED_SUPPLIER",
+                "CHECK_NOT_RUN",
+                "EVIDENCE_NOT_FOUND",
+                "TEXT_CONVERSION_FAILED"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

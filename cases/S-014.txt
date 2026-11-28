@@ -1,0 +1,25 @@
+FORM
+Company: Eberle Maschinenbau GmbH
+Address: Hauptstraße 85, 98682 Ulm
+USt-IdNr.: DE633043481
+IBAN: DE53 3704 0044 3954 8620 58
+Contact: info@eberle-maschinenbau.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Ulm
+Firma: Eberle Maschinenbau GmbH
+Sitz: Ulm
+Geschäftsführer: Katrin Eberle
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Eberle Maschinenbau GmbH
+IBAN: DE53 3704 0044 3954 8620 58
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Ulm
+Steuerpflichtiger: Eberle Maschinenbau GmbH
+USt-IdNr.: DE633043481

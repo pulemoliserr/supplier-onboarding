@@ -1,0 +1,14 @@
+reason_code,decision,meaning
+MISSING_TRADE_REGISTER,missing_items,Trade register extract not present
+MISSING_BANK_CONFIRMATION,missing_items,Bank confirmation not present
+MISSING_TAX_CERTIFICATE,missing_items,Tax certificate not present
+MISSING_FIELD,missing_items,"Company name, VAT ID, IBAN or contact email is null"
+VAT_FORMAT_INVALID,flagged,"VAT ID is not DE + 9 digits, starts with 0, or has a wrong check digit"
+IBAN_INVALID,flagged,IBAN is not DE + 20 digits or fails the MOD 97 checksum
+SANCTIONS_EXACT,flagged,Cleaned name equals a name on the sanctions list (check_sanctions match_type exact)
+SANCTIONS_NEAR,flagged,Cleaned name within the length-based edit distance of a sanctions name (match_type near)
+DUPLICATE_SUPPLIER,flagged,Same VAT ID as an existing supplier (lookup_supplier match_type same_vat)
+BLOCKED_SUPPLIER,flagged,Same cleaned name as a blocked supplier (lookup_supplier match_type blocked_name)
+CHECK_NOT_RUN,flagged,A tool call failed or returned isError: the check did not run
+EVIDENCE_NOT_FOUND,flagged,An evidence quote is not in the source text (next stage: evidence.py)
+TEXT_CONVERSION_FAILED,flagged,PDF-to-text gave no usable or hidden text (optional stage)

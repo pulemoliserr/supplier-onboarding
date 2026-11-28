@@ -1,0 +1,25 @@
+FORM
+Kontakt / contact: post@kraemer-dichtungen.example
+IBAN (bitte genau so uebernehmen): de77 3704 0044 0588 8718 03
+Firmenname: Krämer Dichtungstechnik GmbH
+USt-IdNr. de 828 807 296
+Anschrift: Hauptstraße 25 in 40187 Freiburg
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Freiburg
+Firma: Krämer Dichtungstechnik GmbH
+Sitz: Freiburg
+Geschäftsführer: Uwe Krämer
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Krämer Dichtungstechnik GmbH
+IBAN: DE77 3704 0044 0588 8718 03
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Freiburg
+Steuerpflichtiger: Krämer Dichtungstechnik GmbH
+USt-IdNr.: DE122279187

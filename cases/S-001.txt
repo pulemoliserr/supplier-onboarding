@@ -1,0 +1,25 @@
+FORM
+Company: Brandt Metallbau GmbH
+Address: Hauptstraße 12, 86091 Kiel
+USt-IdNr.: DE526018156
+IBAN: DE49 3704 0044 9083 0166 13
+Contact: einkauf@brandt-metallbau.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Kiel
+Firma: Brandt Metallbau GmbH
+Sitz: Kiel
+Geschäftsführer: Jonas Brandt
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Brandt Metallbau GmbH
+IBAN: DE49 3704 0044 9083 0166 13
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Kiel
+Steuerpflichtiger: Brandt Metallbau GmbH
+USt-IdNr.: DE526018156

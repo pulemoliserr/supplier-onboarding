@@ -1,0 +1,25 @@
+FORM
+Kontakt / contact: info@nordlicht-verpackungen.example
+IBAN (bitte genau so uebernehmen): de81 3704 0044 0824 6281 94
+Firmenname: Nordlicht Verpackungen GmbH
+USt-IdNr. de 390 996 036
+Anschrift: Hauptstraße 72 in 21993 Hamburg
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Hamburg
+Firma: Nordlicht Verpackungen GmbH
+Sitz: Hamburg
+Geschäftsführer: Insa Lorenzen
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Nordlicht Verpackungen GmbH
+IBAN: DE81 3704 0044 0824 6281 94
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Hamburg
+Steuerpflichtiger: Nordlicht Verpackungen GmbH
+USt-IdNr.: DE390996036

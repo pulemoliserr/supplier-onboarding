@@ -1,0 +1,25 @@
+FORM
+Company: Lindemann Fördertechnik GmbH
+Address: Hauptstraße 41, 55979 Bremen
+USt-IdNr.: DE757491185
+IBAN: DE02 3704 0044 6252 7601 89
+Contact: vertrieb@lindemann-foerdertechnik.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Bremen
+Firma: Lindemann Fördertechnik GmbH
+Sitz: Bremen
+Geschäftsführer: Svenja Lindemann
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Lindemann Fördertechnik GmbH
+IBAN: DE02 3704 0044 6252 7601 89
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Bremen
+Steuerpflichtiger: Lindemann Fördertechnik GmbH
+USt-IdNr.: DE757491185

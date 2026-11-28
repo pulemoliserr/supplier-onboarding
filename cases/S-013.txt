@@ -1,0 +1,25 @@
+FORM
+Company: Schwarzmann Handels AG
+Address: Hauptstraße 17, 00182 Hannover
+USt-IdNr.: DE761222022
+IBAN: DE81 3704 0044 9729 9752 88
+Contact: kontakt@schwarzmann-handel.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Hannover
+Firma: Schwarzmann Handels AG
+Sitz: Hannover
+Geschäftsführer: Dieter Schwarzmann
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Schwarzmann Handels AG
+IBAN: DE81 3704 0044 9729 9752 88
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Hannover
+Steuerpflichtiger: Schwarzmann Handels AG
+USt-IdNr.: DE761222022

@@ -1,0 +1,25 @@
+FORM
+Company: Albrecht Präzisionsteile GmbH
+Address: Hauptstraße 59, 86666 Augsburg
+USt-IdNr.: DE179244025
+IBAN: DE69 3704 0044 6859 9528 90
+Contact: anfrage@albrecht-praezision.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Augsburg
+Firma: Albrecht Präzisionsteile GmbH
+Sitz: Augsburg
+Geschäftsführer: Ralf Albrecht
+
+DOCUMENT bank_confirmation
+Rechnung Nr. 2026-118
+Albrecht Präzisionsteile GmbH
+Position 1: Verpackungsmaterial, 40 Paletten
+Betrag: 1.240,00 EUR, zahlbar innerhalb von 14 Tagen
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Augsburg
+Steuerpflichtiger: Albrecht Präzisionsteile GmbH
+USt-IdNr.: DE179244025

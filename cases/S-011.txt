@@ -1,0 +1,25 @@
+FORM
+Kontakt / contact: office@baltic-meridian.example
+IBAN (bitte genau so uebernehmen): de80 3704 0044 7439 5755 13
+Firmenname: Baltic Meridian Shiping Ltd
+USt-IdNr. de 338 750 045
+Anschrift: Hauptstraße 14 in 37353 Lübeck
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Lübeck
+Firma: Baltic Meridian Shiping Ltd
+Sitz: Lübeck
+Geschäftsführer: Henrik Voss
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Baltic Meridian Shiping Ltd
+IBAN: DE80 3704 0044 7439 5755 13
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Lübeck
+Steuerpflichtiger: Baltic Meridian Shiping Ltd
+USt-IdNr.: DE338750045

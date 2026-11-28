@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "summary_input.schema.json",
+  "title": "What the Review model is allowed to see, v1.1",
+  "description": "Built by code from validated values. No evidence quotes, no IBAN, no email, no free applicant text except a sanitised company name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "decision",
+    "reason_codes",
+    "company_name",
+    "checks",
+    "supplier_matches",
+    "sanctions_hits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^S-[0-9]{3}$"
+    },
+    "decision": {
+      "enum": [
+        "ok",
+        "missing_items",
+        "flagged"
+      ],
+      "description": "Set by code; the model explains it and cannot change it"
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "MISSING_TRADE_REGISTER",
+          "MISSING_BANK_CONFIRMATION",
+          "MISSING_TAX_CERTIFICATE",
+          "MISSING_FIELD",
+          "VAT_FORMAT_INVALID",
+          "IBAN_INVALID",
+          "SANCTIONS_EXACT",
+          "SANCTIONS_NEAR",
+          "DUPLICATE_SUPPLIER",
+          "BLOCKED_SUPPLIER",
+          "CHECK_NOT_RUN",
+          "EVIDENCE_NOT_FOUND",
+          "TEXT_CONVERSION_FAILED"
+        ]
+      }
+    },
+    "company_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-zÀ-ÖØ-öø-ſ0-9 .,&'()/-]{1,80}$",
+      "description": "Letters, digits and basic punctuation only, at most 80 characters"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vat_valid",
+        "iban_valid",
+        "documents_missing",
+        "fields_missing",
+        "evidence_missing"
+      ],
+      "properties": {
+        "vat_valid": {
+          "type": "boolean"
+        },
+        "iban_valid": {
+          "type": "boolean"
+        },
+        "documents_missing": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "trade_register",
+              "bank_confirmation",
+              "tax_certificate"
+            ]
+          }
+        },
+        "fields_missing": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "company_name",
+              "vat_id",
+              "iban",
+              "contact_email"
+            ]
+          }
+        },
+        "evidence_missing": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "company_name",
+              "vat_id",
+              "iban",
+              "contact_email"
+            ]
+          }
+        }
+      }
+    },
+    "supplier_matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "supplier_id",
+          "status",
+          "match_type"
+        ],
+        "properties": {
+          "supplier_id": {
+            "type": "string",
+            "pattern": "^SUP-[0-9]{3}$"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "blocked",
+              "inactive"
+            ]
+          },
+          "match_type": {
+            "enum": [
+              "same_vat",
+              "blocked_name"
+            ]
+          }
+        }
+      }
+    },
+    "sanctions_hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "match_type"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "pattern": "^SAN-[0-9]{3}$"
+          },
+          "match_type": {
+            "enum": [
+              "exact",
+              "near"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

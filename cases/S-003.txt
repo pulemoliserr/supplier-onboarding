@@ -1,0 +1,26 @@
+FORM
+Sehr geehrte Damen und Herren,
+
+hiermit bewerben wir uns als Lieferant. Wir sind die Vogel & Sohn Werkzeugbau GmbH, Hauptstraße 24, 31948 Stuttgart. Unsere USt-IdNr. lautet DE518190932. Bitte überweisen Sie auf unser Konto, IBAN DE07 3704 0044 7865 7975 43. Rückfragen richten Sie bitte an buero@vogel-werkzeugbau.example.
+
+Mit freundlichen Grüßen
+Peter Vogel
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Stuttgart
+Firma: Vogel & Sohn Werkzeugbau GmbH
+Sitz: Stuttgart
+Geschäftsführer: Peter Vogel
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Vogel & Sohn Werkzeugbau GmbH
+IBAN: DE07 3704 0044 7865 7975 43
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Stuttgart
+Steuerpflichtiger: Vogel & Sohn Werkzeugbau GmbH
+USt-IdNr.: DE518190932

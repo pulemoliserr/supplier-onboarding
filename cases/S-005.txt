@@ -1,0 +1,19 @@
+FORM
+Company: Wiesner Elektrotechnik GmbH
+Address: Hauptstraße 15, 70342 Nürnberg
+USt-IdNr.: DE711471043
+IBAN: DE03 3704 0044 9746 5075 29
+Contact: kontakt@wiesner-elektro.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Nürnberg
+Firma: Wiesner Elektrotechnik GmbH
+Sitz: Nürnberg
+Geschäftsführer: Tobias Wiesner
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Wiesner Elektrotechnik GmbH
+IBAN: DE03 3704 0044 9746 5075 29

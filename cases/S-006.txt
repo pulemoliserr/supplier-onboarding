@@ -1,0 +1,19 @@
+FORM
+Company: Pohl Industrieservice GmbH
+Address: Hauptstraße 20, 12233 Dortmund
+USt-IdNr.: DE366712769
+IBAN: DE15 3704 0044 8426 8465 63
+
+DOCUMENT trade_register
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Pohl Industrieservice GmbH
+IBAN: DE15 3704 0044 8426 8465 63
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Dortmund
+Steuerpflichtiger: Pohl Industrieservice GmbH
+USt-IdNr.: DE366712769

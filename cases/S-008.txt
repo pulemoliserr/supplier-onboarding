@@ -1,0 +1,25 @@
+FORM
+Company: Sander Gebäudetechnik GmbH
+Address: Hauptstraße 13, 59013 Leipzig
+USt-IdNr.: DE17603137
+IBAN: DE97 3704 0044 2159 0109 28
+Contact: service@sander-gebaeudetechnik.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Leipzig
+Firma: Sander Gebäudetechnik GmbH
+Sitz: Leipzig
+Geschäftsführer: Mia Sander
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Sander Gebäudetechnik GmbH
+IBAN: DE97 3704 0044 2159 0109 28
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Leipzig
+Steuerpflichtiger: Sander Gebäudetechnik GmbH
+USt-IdNr.: DE17603137

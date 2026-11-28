@@ -1,0 +1,120 @@
+{
+  "lookup_supplier": {
+    "description": "Find an existing supplier with the same VAT ID (duplicate) or the same cleaned name as a blocked supplier. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "vat_id",
+        "company_name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vat_id": {
+          "type": "string",
+          "description": "May be empty"
+        },
+        "company_name": {
+          "type": "string",
+          "description": "May be empty"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "matches"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplier_id",
+              "match_type",
+              "status"
+            ],
+            "properties": {
+              "supplier_id": {
+                "type": "string",
+                "pattern": "^SUP-[0-9]{3}$"
+              },
+              "match_type": {
+                "enum": [
+                  "same_vat",
+                  "blocked_name"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "blocked",
+                  "inactive"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "check_sanctions": {
+    "description": "Compare a company name with the sanctions list: exact or near hits. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "hits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry_id",
+              "listed_name",
+              "match_type",
+              "distance"
+            ],
+            "properties": {
+              "entry_id": {
+                "type": "string",
+                "pattern": "^SAN-[0-9]{3}$"
+              },
+              "listed_name": {
+                "type": "string"
+              },
+              "match_type": {
+                "enum": [
+                  "exact",
+                  "near"
+                ]
+              },
+              "distance": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "on_failure": "The server raises; MCP answers isError: true; review_core turns it into CHECK_NOT_RUN."
+}
