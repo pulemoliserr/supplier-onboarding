@@ -11,3 +11,6 @@ mock/suppliers.db
 
 # run outputs (reports, results); keep them locally or attach them to the report
 runs/
+
+# Streamlit secrets: never commit
+.streamlit/secrets.toml

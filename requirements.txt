@@ -1,5 +1,6 @@
 # Python 3.10 or newer
 mcp>=1.2        # works with 1.x (FastMCP) and 2.x (MCPServer); see src/server.py
 anthropic>=0.40 # Claude API; not needed for --offline runs
+streamlit>=1.40 # the web app (streamlit_app.py)
 pytest>=7
 jsonschema>=4   # schema checks in the pipeline and in tests

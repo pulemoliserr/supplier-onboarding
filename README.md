@@ -41,6 +41,26 @@ browser), plus the audit log `logs/run_<time>.jsonl`. Add `--price-in` / `--pric
 (USD per million tokens, from the provider's price page on the day) for a cost line.
 Without `--direct-tools` the tools are called through the MCP server, as in the design.
 
+## The app (Streamlit)
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Maria's review list (flagged first), one report per case with her decision buttons, the
+evaluation with downloads (`pilot_results.csv`, `evaluation.md`, `results.json`), a box to
+try a pasted application, and the audit log. The rules baseline works without any key.
+
+**Deploy on Streamlit Community Cloud** (share.streamlit.io, sign in with GitHub):
+1. Create app → this repository, branch `main`, main file `streamlit_app.py`.
+   Under Advanced settings choose Python 3.12.
+2. In the app's **Settings → Secrets** paste (see `.streamlit/secrets.toml.example`):
+   `ANTHROPIC_API_KEY = "..."` and `APP_ACCESS_CODE = "..."`. Never put these in the repo.
+3. Claude mode only unlocks with the access code, so a shared link cannot spend tokens.
+   Share the code only with the group. You can also restrict who may view the app in its sharing settings.
+4. The audit log lives in the app's container and is lost on restart: download it from the
+   Audit log tab when you need it for the report.
+
 ## VS Code and GitHub
 
 - Open this folder in VS Code and accept the recommended extensions (Python, Pylance).
@@ -80,6 +100,7 @@ src/
   clerk.py          records Maria's decision in the audit log
   evaluate.py       metrics against labels.csv, pilot_results.csv, evaluation.md
   run_pilot.py      command line for all of the above
+streamlit_app.py    the web app for Maria (and for the presentation)
 tests/              pytest, including a real run through the MCP server and offline end-to-end runs
 cases/              S-001.txt ... S-015.txt  (FORM + DOCUMENT sections)
 labels.csv          expected extraction and expected decision per case
