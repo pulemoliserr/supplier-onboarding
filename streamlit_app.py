@@ -31,6 +31,7 @@ from offline import REASON_TEXT, OfflineModel  # noqa: E402
 from pipeline import audit_record, process_case, read_application  # noqa: E402
 from report import DOC_LABELS, FIELD_LABELS, ORDER, PART_LABELS  # noqa: E402
 from evidence import locate  # noqa: E402
+from flow_view import flow_html  # noqa: E402
 
 PILOT_CASES = ["S-001", "S-002", "S-003", "S-006", "S-007", "S-009", "S-015"]
 CLAUDE_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]
@@ -255,8 +256,8 @@ def show_case(r, text, key_prefix=""):
 st.title("📋 Supplier onboarding: check report")
 results = st.session_state.get("results")
 
-tab_list, tab_eval, tab_try, tab_log, tab_about = st.tabs(
-    ["Review list", "Evaluation", "Try an application", "Audit log", "How it works"])
+tab_list, tab_flow, tab_eval, tab_try, tab_log, tab_about = st.tabs(
+    ["Review list", "Flow", "Evaluation", "Try an application", "Audit log", "How it works"])
 
 with tab_list:
     if not results:
@@ -286,6 +287,29 @@ with tab_list:
         st.divider()
         chosen = next(r for r in results if r["case_id"] == pick)
         show_case(chosen, st.session_state.texts[pick])
+
+with tab_flow:
+    flow_cases = list(results or [])
+    if st.session_state.get("try_result"):
+        flow_cases.append(st.session_state.try_result[0])
+    if not flow_cases:
+        st.markdown("The architecture, end to end. **Run checks** (sidebar) to watch a real case travel through it.")
+        st.html(flow_html(None, step_delay=0.25))
+    else:
+        ids = [r["case_id"] for r in flow_cases]
+        default = ids.index("S-009") if "S-009" in ids else 0
+        c1, c2, c3 = st.columns([3, 2, 1])
+        fid = c1.selectbox("Case", ids, index=default, key="flow_case",
+                           format_func=lambda c: f"{c} · {next(r for r in flow_cases if r['case_id'] == c)['extraction'].get('company_name') or 'unknown'}")
+        speed = c2.select_slider("Replay speed", ["slow", "normal", "fast", "instant"], value="normal")
+        if c3.button("▶ Replay", use_container_width=True):
+            st.session_state.flow_nonce = st.session_state.get("flow_nonce", 0) + 1
+        chosen = next(r for r in flow_cases if r["case_id"] == fid)
+        delay = {"slow": 0.9, "normal": 0.45, "fast": 0.2, "instant": 0}[speed]
+        st.html(flow_html(chosen, st.session_state.get("clerk", {}).get(fid), step_delay=delay,
+                          nonce=f"{fid}-{st.session_state.get('flow_nonce', 0)}-{speed}",
+                          text=st.session_state.texts.get(fid) if fid in st.session_state.get("texts", {})
+                          else (st.session_state.try_result[1] if st.session_state.get("try_result") else None)))
 
 with tab_eval:
     if not results:

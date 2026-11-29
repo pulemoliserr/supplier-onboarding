@@ -64,6 +64,14 @@ def process_case(case_id, text, intake_model, summary_model, lookup, sanctions, 
     started = time.perf_counter()
     findings, intake_reply, extraction, intake_error = [], None, None, None
     tools_called, tool_results = [], {}
+    stage_seconds = {}  # time per stage, for the flow view and the evaluation
+    mark = time.perf_counter()
+
+    def lap(stage):
+        nonlocal mark
+        t = time.perf_counter()
+        stage_seconds[stage] = round(t - mark, 4)
+        mark = t
 
     if conversion_finding:
         findings.append(conversion_finding)
@@ -75,9 +83,11 @@ def process_case(case_id, text, intake_model, summary_model, lookup, sanctions, 
             intake_reply = getattr(e, "reply", None)
             findings.append({"code": "CHECK_NOT_RUN", "source": "intake",
                              "detail": f"intake failed: {intake_error}"})
+    lap("intake")
 
     if extraction is not None:
         findings += check_evidence(extraction, text)
+        lap("evidence")
 
         # A2A-shaped hand-over: Intake sends a Message, Review answers on the Task
         message = a2a_handoff.make_message(extraction)
@@ -86,6 +96,7 @@ def process_case(case_id, text, intake_model, summary_model, lookup, sanctions, 
         review = run_review(received, lookup, sanctions)
         findings = review["findings"] + findings
         tools_called, tool_results = review["tools_called"], review["tool_results"]
+        lap("review")
     else:
         extraction = _empty_extraction(case_id)
         task = a2a_handoff.make_task(a2a_handoff.make_message(extraction))
@@ -93,7 +104,9 @@ def process_case(case_id, text, intake_model, summary_model, lookup, sanctions, 
 
     decision = decide(findings)
     summary_input = summary.build_summary_input(case_id, extraction, decision, findings, tool_results)
+    lap("decision")
     note, summary_reply, guard_reason = summary.write_summary(summary_model, summary_input)
+    lap("summary")
     doc = decision_document(case_id, decision, findings, tools_called, extraction["confidence"], note)
     if task["status"]["state"] != "failed":
         a2a_handoff.complete_task(task, doc)
@@ -114,6 +127,8 @@ def process_case(case_id, text, intake_model, summary_model, lookup, sanctions, 
         "summary_call": _reply_info(summary_reply),
         "prompt_versions": {"intake": intake.PROMPT_VERSION, "summary": summary.PROMPT_VERSION},
         "seconds_total": round(time.perf_counter() - started, 3),
+        "stage_seconds": stage_seconds,
+        "text_chars": len(text or ""),
     }
 
 

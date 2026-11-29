@@ -47,7 +47,8 @@ Without `--direct-tools` the tools are called through the MCP server, as in the 
 streamlit run streamlit_app.py
 ```
 
-Maria's review list (flagged first), one report per case with her decision buttons, the
+Maria's review list (flagged first), one report per case with her decision buttons, a **Flow**
+tab that replays any case through the nine stages of the architecture with its real data, the
 evaluation with downloads (`pilot_results.csv`, `evaluation.md`, `results.json`), a box to
 try a pasted application, and the audit log. The rules baseline works without any key.
 
@@ -99,6 +100,7 @@ src/
   audit.py          JSONL audit log without IBAN, email or quotes
   clerk.py          records Maria's decision in the audit log
   evaluate.py       metrics against labels.csv, pilot_results.csv, evaluation.md
+  flow_view.py      the architecture as an animated flow, filled with one case's real data
   run_pilot.py      command line for all of the above
 streamlit_app.py    the web app for Maria (and for the presentation)
 tests/              pytest, including a real run through the MCP server and offline end-to-end runs

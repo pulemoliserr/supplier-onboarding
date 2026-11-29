@@ -24,6 +24,7 @@ except the two fixes she has already seen (VAT IDs starting with 0 after `DE` ar
 | `src/evaluate.py` | Field and decision accuracy, false-OK rate, evidence failures, calibration, tokens, time; writes `pilot_results.csv` in our pilot-sheet columns. |
 | `src/run_pilot.py` | One command for all of it (`--offline rules|oracle`, `--pilot`, `--cases`, `--model`, `--direct-tools`). |
 | `streamlit_app.py` | Web app for Maria: review list, report per case with decision buttons, evaluation with downloads, try-an-application box, audit log. Claude mode needs the API key and a group access code in Streamlit secrets. |
+| `src/flow_view.py` + Flow tab | The architecture as a nine-stage flow that replays one case with its real data, timings and tokens; shows planted instructions as ignored (display only). `pipeline.py` now also records time per stage. |
 | `tests/test_streamlit_app.py` | 4 app smoke tests with Streamlit's test harness. |
 | `tests/test_pipeline.py` | 44 offline tests: parsing, evidence, injection, tool failure, unreadable file, summary guard, audit redaction, report, clerk, API wrapper with a fake client, and all 15 cases end to end. |
 
@@ -36,7 +37,7 @@ Also: `README.md` (run instructions, layout, known limits), `requirements.txt` (
 - `--offline rules`: also 15/15, false-OK 0. Honest consequence: the current cases do not
   show what the model adds over regex. We need a few harder cases (prose, unusual layouts,
   OCR noise) for the AI-vs-baseline comparison.
-- 126 tests pass (Angie's 78 + 48 new), about 9 seconds.
+- 131 tests pass (Angie's 78 + 53 new).
 
 ## Still open
 
