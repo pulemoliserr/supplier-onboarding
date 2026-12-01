@@ -20,6 +20,16 @@ from review_core import run_review
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Case IDs S-900 to S-999 are reserved for free-text applications that someone pastes in
+# (the app's "Try an application" box). They follow the S-### pattern the schemas require,
+# but they have no labels, so they are never part of the pilot or the evaluation.
+# labels.csv only ever uses S-001 to S-899 (tests/test_review_fixes.py checks this).
+FREE_TEXT_CASE_ID = "S-900"
+
+
+def is_free_text(case_id):
+    return bool(case_id) and case_id.startswith("S-9")
+
 
 def read_application(path):
     """Text conversion. The test cases are already text; a PDF or scan would be converted here.
@@ -137,6 +147,7 @@ def audit_record(result):
     return {
         "event": "case_processed",
         "case_id": result["case_id"],
+        "free_text": is_free_text(result["case_id"]),
         "decision": result["decision_doc"]["decision"],
         "reason_codes": result["decision_doc"]["reason_codes"],
         "findings": result["findings"],

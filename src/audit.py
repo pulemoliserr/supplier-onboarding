@@ -4,6 +4,12 @@ What is logged: case id, time, models and prompt versions, tools called, finding
 decision, the note, token counts and timings. What is not logged: the IBAN and the
 email (only whether they were found), and the API key (never touches this code).
 Maria's own decision is appended later as a separate "clerk_decision" line.
+
+Where the file lives decides how long it lasts. From the command line it is
+logs/run_<time>.jsonl and stays until you delete it. In the Streamlit app it is a
+temporary file inside the app's container: on Streamlit Community Cloud it is lost
+whenever the app restarts or goes to sleep, so download it from the Audit log tab
+when you need it. A real deployment would write to durable, access-controlled storage.
 """
 import json
 from datetime import datetime, timezone

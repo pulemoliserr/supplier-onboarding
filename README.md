@@ -189,3 +189,8 @@ expected codes. The expected codes are written by hand in `generate_cases.py`;
 - A2A is in-process (same message shapes, no HTTP server), as agreed in D8.
 - The clerk's buttons in the report are a mock-up; decisions are recorded with `clerk.py`.
 - Name matching limits and the sanctions list are invented; never use this on real people.
+- In the Streamlit app the audit log is a temporary file: on Community Cloud it is lost when the
+  app restarts or sleeps. Download it from the Audit log tab before relying on it. The command
+  line writes durable logs to `logs/`.
+- Case IDs S-900 to S-999 are reserved for free-text applications pasted into the app. They have
+  no labels, are marked `free_text` in the audit log and are never counted in the evaluation.

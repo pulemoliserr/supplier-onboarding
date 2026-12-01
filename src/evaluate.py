@@ -18,6 +18,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from pipeline import is_free_text
 from validate import normalise_id
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,7 +84,11 @@ def score_case(result, label):
 
 
 def evaluate(results, labels):
-    scores = [score_case(r, labels[r["case_id"]]) for r in results if r["case_id"] in labels]
+    """Score labelled cases only. Free-text cases (S-9xx) and any other unlabelled case are
+    left out explicitly and listed under "excluded", so they can never shift a metric."""
+    scored = [r for r in results if r["case_id"] in labels and not is_free_text(r["case_id"])]
+    excluded = sorted(r["case_id"] for r in results if r not in scored)
+    scores = [score_case(r, labels[r["case_id"]]) for r in scored]
     n = len(scores)
     field_checks = [v for s in scores for v in s["fields_ok"].values()]
     should_not_be_ok = [s for s in scores if s["expected_decision"] != "ok"]
@@ -110,6 +115,7 @@ def evaluate(results, labels):
         "seconds": round(sum(s["seconds"] or 0 for s in scores), 2),
         "models": sorted({s["model"] for s in scores}),
         "scores": scores,
+        "excluded": excluded,
     }
 
 
@@ -140,7 +146,8 @@ def markdown(ev, price_in=None, price_out=None, title="Evaluation"):
     est = " (estimated: characters ÷ 4)" if ev["tokens_estimated"] else ""
     lines = [
         f"# {title}", "",
-        f"Models: {', '.join(ev['models'])} · cases: {n}", "",
+        f"Models: {', '.join(ev['models'])} · cases: {n}"
+        + (f" · not evaluated (free text or unlabelled): {', '.join(ev['excluded'])}" if ev["excluded"] else ""), "",
         "| Metric | Result |", "|---|---|",
         f"| Field accuracy (4 fields + documents) | {pct(ev['field_accuracy'])} |",
         f"| Decision accuracy | {pct(ev['decision_accuracy'])} ({sum(s['decision_ok'] for s in ev['scores'])}/{n}) |",

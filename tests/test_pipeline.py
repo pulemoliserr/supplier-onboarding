@@ -1,6 +1,5 @@
 """The model-facing stages and the full pipeline, all offline (no API key, no network)."""
 import json
-import sqlite3
 from types import SimpleNamespace
 
 import pytest
