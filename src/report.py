@@ -8,7 +8,6 @@ from pathlib import Path
 
 from evidence import locate
 from offline import REASON_TEXT
-from validate import REQUIRED_DOCUMENTS
 
 BADGE = {
     "ok": ("OK, ready for approval", "#1f7a3a", "#e6f4ea"),
@@ -53,7 +52,6 @@ def _badge(decision):
 def case_page(result, text):
     x = result["extraction"]
     doc = result["decision_doc"]
-    codes = set(doc["reason_codes"])
     checks = result["summary_input"]["checks"]
 
     rows = []
@@ -62,7 +60,7 @@ def case_page(result, text):
         where = PART_LABELS.get(locate(quote, text), "") if quote else ""
         bad_evidence = field in checks["evidence_missing"]
         value = e(x.get(field)) if x.get(field) else '<span class="fail">not found</span>'
-        found = (f'<span class="fail">quote not found in the application</span>' if bad_evidence
+        found = ('<span class="fail">quote not found in the application</span>' if bad_evidence
                  else (f"{e(where)}: <code>{e(quote)}</code>" if quote else ""))
         rows.append(f"<tr><td>{label}</td><td>{value}</td><td class='muted'>{found}</td></tr>")
 

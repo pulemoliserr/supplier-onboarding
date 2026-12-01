@@ -122,6 +122,9 @@ def load_labels(path=None):
 
 
 def oracle_extract(case_id, text, labels):
+    if case_id not in labels:
+        raise ValueError(f"the oracle only knows the labelled test cases; {case_id} has no label "
+                         "(free-text cases need the rules baseline or a real model)")
     row = labels[case_id]
 
     def val(key):

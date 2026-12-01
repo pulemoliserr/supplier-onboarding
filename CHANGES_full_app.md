@@ -43,3 +43,15 @@ Also: `README.md` (run instructions, layout, known limits), `requirements.txt` (
 
 The real Claude pilot run (needs a key in someone's `.env`), harder test cases, PDF/scan
 conversion, and real HTTP A2A (time-boxed, optional).
+
+## Review round 1 (Angie's comments on PR #1)
+
+| Comment | Change |
+|---|---|
+| Test that generated VAT IDs start non-zero and pass the validator | `tests/test_review_fixes.py`: 200 generator seeds, every VAT ID meant to be valid starts non-zero and passes `vat_ok`, planted invalid ones fail; the same check on every VAT ID in the committed case files (including S-015's second one); committed cases equal a fresh generation |
+| Can EVIDENCE_NOT_FOUND coexist with missing fields, and does the schema allow every result? | Yes. A test runs all 8,192 combinations of the 13 reason codes through `decide()` and the decision schema: every combination is accepted, and `missing_items` with a flag code is refused. A pipeline test shows a missing IBAN plus an invented email giving both codes and `flagged`. One field can never be both: an empty value is not evidence-checked |
+| Treat S-900 as a labelled free-text ID | `pipeline.FREE_TEXT_CASE_ID` and `is_free_text()`: S-900 to S-999 are reserved for pasted applications, marked `free_text` in the audit log, excluded from `evaluate()` (listed as "not evaluated") and refused by the label oracle with a clear message; the app says so next to the box; `labels.csv` is tested never to use that range |
+| Document that the app's audit log is temporary | A warning in the app's Audit log tab, a note in `src/audit.py`, and a line in the README's known limits |
+| Run and publish the Claude pilot | `pilot/README.md` explains how a run is recorded and published; the run itself needs the API key and is added in a follow-up pull request |
+
+Also: three small lint fixes in `src/report.py` and `tests/test_pipeline.py`.

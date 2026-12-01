@@ -28,7 +28,7 @@ from audit import AuditLog  # noqa: E402
 from clerk import record  # noqa: E402
 from evaluate import evaluate, load_labels, markdown, write_pilot_csv  # noqa: E402
 from offline import REASON_TEXT, OfflineModel  # noqa: E402
-from pipeline import audit_record, process_case, read_application  # noqa: E402
+from pipeline import FREE_TEXT_CASE_ID, audit_record, is_free_text, process_case, read_application  # noqa: E402
 from report import DOC_LABELS, FIELD_LABELS, ORDER, PART_LABELS  # noqa: E402
 from evidence import locate  # noqa: E402
 from flow_view import flow_html  # noqa: E402
@@ -300,7 +300,8 @@ with tab_flow:
         default = ids.index("S-009") if "S-009" in ids else 0
         c1, c2, c3 = st.columns([3, 2, 1])
         fid = c1.selectbox("Case", ids, index=default, key="flow_case",
-                           format_func=lambda c: f"{c} · {next(r for r in flow_cases if r['case_id'] == c)['extraction'].get('company_name') or 'unknown'}")
+                           format_func=lambda c: f"{c} · " + ("free text, not evaluated" if is_free_text(c) else
+                                                               (next(r for r in flow_cases if r['case_id'] == c)['extraction'].get('company_name') or 'unknown')))
         speed = c2.select_slider("Replay speed", ["slow", "normal", "fast", "instant"], value="normal")
         if c3.button("▶ Replay", use_container_width=True):
             st.session_state.flow_nonce = st.session_state.get("flow_nonce", 0) + 1
@@ -315,8 +316,7 @@ with tab_eval:
     if not results:
         st.info("Run the checks first.")
     else:
-        known = [r for r in results if r["case_id"] in labels]
-        ev = evaluate(known, labels)
+        ev = evaluate(results, labels)  # scores labelled cases only; free-text cases are excluded
         n = ev["cases"]
         m = st.columns(4)
         m[0].metric("Decision accuracy", f"{ev['decision_accuracy']:.0%}")
@@ -362,19 +362,22 @@ with tab_try:
                 "Use invented data only: never paste a real person's or company's details.")
     template = (ROOT / "cases" / "S-003.txt").read_text(encoding="utf-8")
     pasted = st.text_area("Application text", value=template, height=320)
+    st.caption(f"This runs as case {FREE_TEXT_CASE_ID}, an ID reserved for free text (S-900 to S-999). It has no "
+               "expected answer, is marked free_text in the audit log and is never counted in the evaluation.")
     if mode.startswith("Oracle"):
         st.warning("The oracle only knows the 15 test cases. Choose the rules baseline or Claude.")
     elif st.button("Check this application", disabled=mode == "Claude" and not claude_ready):
-        res, txt = run_cases(["S-900"], {"S-900": pasted})
-        st.session_state.try_result = (res[0], txt["S-900"])
+        res, txt = run_cases([FREE_TEXT_CASE_ID], {FREE_TEXT_CASE_ID: pasted})
+        st.session_state.try_result = (res[0], txt[FREE_TEXT_CASE_ID])
     if st.session_state.get("try_result"):
         show_case(*st.session_state.try_result, key_prefix="try_")
 
 with tab_log:
     log = session_log()
     entries = log.read()
-    st.markdown("One line per event: runs, processed cases (without IBAN, email or quotes) and Maria's decisions. "
-                "On Streamlit Community Cloud this file lives only as long as the app container; download it to keep it.")
+    st.markdown("One line per event: runs, processed cases (without IBAN, email or quotes) and Maria's decisions.")
+    st.warning("This log is temporary. On Streamlit Community Cloud it is lost when the app restarts or goes to sleep. "
+               "Download it below if you need it, for example for the pilot results.")
     if entries:
         st.download_button("Download audit log (JSONL)", "\n".join(json.dumps(e, ensure_ascii=False) for e in entries),
                            "audit_log.jsonl", "application/json")
