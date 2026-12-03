@@ -45,7 +45,7 @@ def load_env(path=None):
 class AnthropicModel:
     """Claude through the Anthropic Messages API."""
 
-    def __init__(self, model=None, max_tokens=1500, temperature=0.0):
+    def __init__(self, model=None, max_tokens=1500):
         load_env()
         import anthropic  # imported here so offline runs do not need the package
 
@@ -54,7 +54,6 @@ class AnthropicModel:
         self.client = anthropic.Anthropic()
         self.model = model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
         self.max_tokens = max_tokens
-        self.temperature = temperature
 
     def complete(self, system, user, task=None):
         """`task` is ignored here; the offline stand-in uses it to know which job it has."""
@@ -62,7 +61,6 @@ class AnthropicModel:
         response = self.client.messages.create(
             model=self.model,
             max_tokens=self.max_tokens,
-            temperature=self.temperature,
             system=system,
             messages=[{"role": "user", "content": user}],
         )

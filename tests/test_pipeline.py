@@ -256,6 +256,29 @@ def test_anthropic_wrapper_reads_text_and_usage(monkeypatch):
     assert (reply.text, reply.input_tokens, reply.output_tokens) == ("hello", 12, 3)
 
 
+def test_anthropic_wrapper_only_uses_arguments_the_real_sdk_accepts(monkeypatch):
+    """The fake client above accepts anything, so it missed a 'temperature' argument the
+    real SDK no longer has. This checks our call against the installed SDK's signature."""
+    import inspect
+
+    import anthropic
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-real-key")
+    m = AnthropicModel(model="claude-haiku-5-5")
+    accepted = set(inspect.signature(m.client.messages.create).parameters)
+    sent = {}
+    fake = SimpleNamespace(content=[SimpleNamespace(type="text", text="x")],
+                           usage=SimpleNamespace(input_tokens=1, output_tokens=1), model="claude-haiku-5-5")
+
+    def capture(**kw):
+        sent.update(kw)
+        return fake
+
+    m.client = SimpleNamespace(messages=SimpleNamespace(create=capture))
+    m.complete("sys", "user")
+    assert set(sent) <= accepted, f"not accepted by anthropic {anthropic.__version__}: {set(sent) - accepted}"
+
+
 def test_anthropic_wrapper_needs_a_key(monkeypatch, tmp_path):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr("llm.ROOT", tmp_path)  # no .env there
