@@ -1,0 +1,10 @@
+case_id,model,date,prompt_version,valid_json,company_name_ok,vat_id_ok,iban_ok,email_ok,documents_ok,hallucinated_fields,stated_confidence,all_correct,tokens_in,tokens_out,notes
+S-001,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1345,805,
+S-009,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1437,873,
+S-002,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1390,861,
+S-003,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1487,777,
+S-005,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1327,881,
+S-006,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,low,1,1321,669,
+S-007,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1435,1007,
+S-010,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,high,1,1422,806,
+S-015,claude-haiku-5-5,2026-12-03,intake-v1,1,1,1,1,1,1,,low,1,1422,908,
