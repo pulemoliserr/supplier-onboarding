@@ -272,6 +272,10 @@ with tab_list:
         m[2].metric("🟠 Missing items", counts["missing_items"])
         m[3].metric("🟢 OK", counts["ok"])
         st.caption(f"Model: {info['model']} · {info['seconds']} s")
+        failed = [r for r in results if r.get("intake_error")]
+        if failed:
+            st.error(f"The model call failed for {len(failed)} of {len(results)} applications, so those are flagged "
+                     f"CHECK_NOT_RUN (never passed as OK). First error: {failed[0]['intake_error']}")
         ordered = sorted(results, key=lambda r: (ORDER[r["decision_doc"]["decision"]], r["case_id"]))
         decided = st.session_state.get("clerk", {})
         table = [{
