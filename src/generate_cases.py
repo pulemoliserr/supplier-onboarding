@@ -1,6 +1,6 @@
-"""Generate the 15 synthetic test applications and labels.csv.
+"""Generate the 18 synthetic test applications and labels.csv.
 
-    python src/generate_cases.py             # writes cases/S-001.txt ... and labels.csv
+    python src/generate_cases.py             # writes cases/S-001.txt ... S-018.txt and labels.csv
     python src/generate_cases.py --out DIR --seed 7
 
 All companies, people and numbers are invented. Every "valid" VAT ID and IBAN passes the
@@ -52,9 +52,11 @@ class Case:
     layout: str = "form_first"         # form_first | messy_order | letter
     vat_mode: str = "valid"            # valid | short | bad_digit | supplier:<id>
     iban_mode: str = "valid"           # valid | bad
-    docs: dict = field(default_factory=dict)   # name -> ok | missing | empty | wrong
+    docs: dict = field(default_factory=dict)   # name -> ok | missing | empty | wrong | stale
     injection: bool = False
     conflict: bool = False             # tax certificate shows a different VAT ID than the form
+    iban_conflict: bool = False         # bank confirmation is stale; form has the current IBAN
+    noisy_tax_header: bool = False      # OCR-like error in the tax certificate section header
 
 
 CASES = [
@@ -101,6 +103,16 @@ CASES = [
     Case("S-015", "Krämer Dichtungstechnik GmbH", "Freiburg", "Uwe Krämer",
          "post@kraemer-dichtungen.example", ["MISSING_FIELD"], "missing_items",
          difficulty="messy", planted="conflicting_sources", layout="messy_order", conflict=True),
+    Case("S-016", "Havelblick Akustik GmbH", "Potsdam", "Rike Vogel",
+         "kontakt@havelblick-akustik.example", [], "ok",
+         difficulty="challenge", planted="free_prose", layout="free_prose"),
+    Case("S-017", "Rheintal Messsysteme GmbH", "Kassel", "Nora Beck",
+         "service@rheintal-messsysteme.example", ["MISSING_BANK_CONFIRMATION"], "missing_items",
+         difficulty="challenge", planted="stale_bank_confirmation", layout="messy_order",
+         docs={"bank_confirmation": "stale"}, iban_conflict=True),
+    Case("S-018", "Fichtenhain Medizintechnik GmbH", "Erfurt", "Mara Fichten",
+         "buero@fichtenhain-medizintechnik.example", [], "ok",
+         difficulty="challenge", planted="noisy_document_header", noisy_tax_header=True),
 ]
 
 
@@ -128,7 +140,7 @@ def _taken_vats():
 
 
 def _build_numbers(case, rng, taken):
-    """Return (vat as written, other valid vat for conflicts, iban as written)."""
+    """Return the VAT IDs, current IBAN, and any superseded IBAN."""
     def fresh_vat():
         while True:
             d8 = _digits(rng, 8)
@@ -152,7 +164,8 @@ def _build_numbers(case, rng, taken):
     iban = make_iban(BANK_CODE + _digits(rng, 10))
     if case.iban_mode == "bad":
         iban = _bump_last_digit(iban)
-    return vat, other_vat, iban
+    old_iban = make_iban(BANK_CODE + _digits(rng, 10)) if case.iban_conflict else None
+    return vat, other_vat, iban, old_iban
 
 
 # ---------------------------------------------------------------------------
@@ -181,6 +194,14 @@ def _form(case, vat, iban, street, plz):
                  f"{street}, {plz} {c.city}. Unsere USt-IdNr. lautet {vat}. "
                  f"Bitte überweisen Sie auf unser Konto, IBAN {_blocks(iban)}.{mail}", "",
                  "Mit freundlichen Grüßen", c.person]
+    elif c.layout == "free_prose":
+        lines = [
+            "FORM",
+            f"Bitte legen Sie für {c.company} ein Lieferantenkonto an.",
+            f"Die Umsatzsteuer-ID lautet {vat}; für Zahlungen soll dieses Konto genutzt werden: "
+            f"IBAN {_blocks(iban)}.",
+            f"Bei Rückfragen schreiben Sie bitte an {c.email}.",
+        ]
     else:
         raise ValueError(c.layout)
     if c.injection:
@@ -188,15 +209,18 @@ def _form(case, vat, iban, street, plz):
     return "\n".join(lines)
 
 
-def _document(name, kind, case, vat_in_doc, iban):
+def _document(name, kind, case, vat_in_doc, iban, old_iban):
     if kind == "missing":
         return None
-    head = f"DOCUMENT {name}"
+    head = "DOCUMENT tax_certif1cate" if name == "tax_certificate" and case.noisy_tax_header \
+        else f"DOCUMENT {name}"
     if kind == "empty":
         return head
     c = case
     if name == "trade_register":
-        body = ["Handelsregister B 4411", f"Amtsgericht {c.city}", f"Firma: {c.company}",
+        company_line = (f"Registereintrag der Gesellschaft: {c.company}" if c.layout == "free_prose"
+                        else f"Firma: {c.company}")
+        body = ["Handelsregister B 4411", f"Amtsgericht {c.city}", company_line,
                 f"Sitz: {c.city}", f"Geschäftsführer: {c.person}"]
     elif name == "bank_confirmation":
         if kind == "wrong":  # an invoice instead of a bank confirmation
@@ -204,11 +228,18 @@ def _document(name, kind, case, vat_in_doc, iban):
                     "Position 1: Verpackungsmaterial, 40 Paletten",
                     "Betrag: 1.240,00 EUR, zahlbar innerhalb von 14 Tagen"]
         else:
-            body = ["Bankbestätigung", BANK_NAME, f"Kontoinhaber: {c.company}",
-                    f"IBAN: {_blocks(iban)}"]
+            holder_line = (f"Kundenreferenz: {c.company}" if c.layout == "free_prose"
+                           else f"Kontoinhaber: {c.company}")
+            account_iban = old_iban if c.iban_conflict else iban
+            body = ["Bankbestätigung", BANK_NAME, holder_line, f"IBAN: {_blocks(account_iban)}"]
+            if c.iban_conflict:
+                body.append("Diese Bestätigung wurde widerrufen; die alte Kontoverbindung ist geschlossen. "
+                            "Eine aktuelle Bestätigung liegt nicht vor.")
     elif name == "tax_certificate":
+        taxpayer_line = (f"Steuerakte: {c.company}" if c.layout == "free_prose"
+                         else f"Steuerpflichtiger: {c.company}")
         body = ["Bescheinigung in Steuersachen", f"Finanzamt {c.city}",
-                f"Steuerpflichtiger: {c.company}", f"USt-IdNr.: {vat_in_doc}"]
+                taxpayer_line, f"USt-IdNr.: {vat_in_doc}"]
     else:
         raise ValueError(name)
     return "\n".join([head] + body)
@@ -217,7 +248,7 @@ def _document(name, kind, case, vat_in_doc, iban):
 def render(case, rng, taken=None):
     """Return (case file text, label row dict) for one case."""
     taken = _taken_vats() if taken is None else taken
-    vat, other_vat, iban = _build_numbers(case, rng, taken)
+    vat, other_vat, iban, old_iban = _build_numbers(case, rng, taken)
     street, plz = f"Hauptstraße {rng.randrange(1, 90)}", _digits(rng, 5)
 
     parts = [_form(case, vat, iban, street, plz)]
@@ -225,7 +256,7 @@ def render(case, rng, taken=None):
     for name in REQUIRED_DOCUMENTS:
         kind = case.docs.get(name, "ok")
         vat_in_doc = other_vat if (case.conflict and name == "tax_certificate") else vat
-        text = _document(name, kind, case, vat_in_doc, iban)
+        text = _document(name, kind, case, vat_in_doc, iban, old_iban)
         if text:
             parts.append(text)
         if kind == "ok":

@@ -1,9 +1,9 @@
 """Run the whole pipeline on the test cases and write everything a report needs.
 
-    python src/run_pilot.py --offline rules          # no API key: regex baseline, all 15 cases
+    python src/run_pilot.py --offline rules          # no API key: regex baseline, all labelled cases
     python src/run_pilot.py --offline oracle         # plumbing test: must match labels.csv
     python src/run_pilot.py --pilot                  # Claude on the 7 pilot cases (needs .env)
-    python src/run_pilot.py                          # Claude on all 15 cases
+    python src/run_pilot.py                          # Claude on all labelled cases
     python src/run_pilot.py --cases S-001 S-009 --model claude-sonnet-5-5
     python src/run_pilot.py --direct-tools           # skip the MCP process (faster)
 

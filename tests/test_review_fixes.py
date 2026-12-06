@@ -41,7 +41,7 @@ def test_generated_valid_vat_ids_start_nonzero_and_pass():
 def _check_seed(seed):
     rng, taken = random.Random(seed), _taken_vats()
     for case in CASES:
-        vat, other_vat, _iban = _build_numbers(case, rng, taken)
+        vat, other_vat, _iban, _old_iban = _build_numbers(case, rng, taken)
         meant_valid = [other_vat] if other_vat else []
         if case.vat_mode in ("valid",) or case.vat_mode.startswith("supplier:"):
             meant_valid.append(vat)

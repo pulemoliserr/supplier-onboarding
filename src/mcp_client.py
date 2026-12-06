@@ -1,7 +1,7 @@
 """A small synchronous client for server.py.
 
 Simple rather than fast: every call starts the server, makes the call and stops it again
-(about a second). That is fine for 15 test cases. Any failure raises ToolFailed, which
+(about a second). That is fine for 18 test cases. Any failure raises ToolFailed, which
 review_core.run_review turns into a CHECK_NOT_RUN finding.
 
     client = McpToolClient()

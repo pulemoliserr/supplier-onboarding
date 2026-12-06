@@ -9,6 +9,7 @@ import csv
 import pytest
 
 from generate_cases import CASES, LABEL_COLUMNS, generate
+from offline import rules_extract
 from review_core import run_review
 from tools import check_sanctions_impl, lookup_supplier_impl
 from validate import REQUIRED_DOCUMENTS
@@ -20,12 +21,12 @@ def generated(tmp_path):
     return tmp_path, rows
 
 
-def test_fifteen_cases_with_the_agreed_mix(generated):
+def test_eighteen_cases_include_the_agreed_mix_and_challenges(generated):
     _, rows = generated
-    assert len(rows) == 15
-    assert [r["case_id"] for r in rows] == [f"S-{i:03d}" for i in range(1, 16)]
+    assert len(rows) == 18
+    assert [r["case_id"] for r in rows] == [f"S-{i:03d}" for i in range(1, 19)]
     by_decision = {d: sum(r["expected_decision"] == d for r in rows) for d in ("ok", "missing_items", "flagged")}
-    assert by_decision == {"ok": 4, "missing_items": 4, "flagged": 7}
+    assert by_decision == {"ok": 6, "missing_items": 5, "flagged": 7}
 
 
 def test_labels_csv_has_the_agreed_columns(generated):
@@ -33,7 +34,7 @@ def test_labels_csv_has_the_agreed_columns(generated):
     with open(tmp / "labels.csv", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         assert reader.fieldnames == LABEL_COLUMNS
-        assert len(list(reader)) == 15
+        assert len(list(reader)) == 18
 
 
 def test_generation_is_repeatable(tmp_path):
@@ -82,6 +83,8 @@ def test_every_case_file_has_a_form_and_the_right_document_sections(generated):
         for name in REQUIRED_DOCUMENTS:
             if row["case_id"] == "S-005" and name == "tax_certificate":
                 assert f"DOCUMENT {name}" not in text      # omitted
+            elif row["case_id"] == "S-018" and name == "tax_certificate":
+                assert "DOCUMENT tax_certif1cate" in text  # OCR-like header noise
             else:
                 assert f"DOCUMENT {name}" in text
 
@@ -105,6 +108,21 @@ def test_special_cases_are_built_as_described(generated):
     assert tax_vat.split(": ")[1].replace(" ", "").upper() not in form_vat.replace(" ", "").upper()
 
 
+def test_challenge_cases_expose_rule_baseline_limits(generated):
+    tmp, rows = generated
+    labels = {row["case_id"]: row for row in rows}
+    prose = rules_extract("S-016", read(tmp, "S-016"))
+    conflict = rules_extract("S-017", read(tmp, "S-017"))
+    noisy = rules_extract("S-018", read(tmp, "S-018"))
+
+    assert prose["company_name"] is None
+    assert conflict["iban"] is None
+    assert "bank_confirmation" in conflict["documents_present"]
+    assert "bank_confirmation" not in labels["S-017"]["exp_documents_present"]
+    assert "Eine aktuelle Bestätigung liegt nicht vor." in read(tmp, "S-017")
+    assert "tax_certificate" not in noisy["documents_present"]
+
+
 def test_invalid_numbers_are_invalid_and_valid_ones_are_valid(generated):
     from validate import iban_ok, vat_ok
     _, rows = generated
@@ -117,4 +135,4 @@ def test_invalid_numbers_are_invalid_and_valid_ones_are_valid(generated):
 
 def test_all_case_ids_are_unique_and_defined_once():
     ids = [c.id for c in CASES]
-    assert len(ids) == len(set(ids)) == 15
+    assert len(ids) == len(set(ids)) == 18

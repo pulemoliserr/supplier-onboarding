@@ -21,28 +21,30 @@ except the two fixes she has already seen (VAT IDs starting with 0 after `DE` ar
 | `src/pipeline.py` | One case end to end. Every failure path ends in `flagged`. |
 | `src/report.py` | Supplier Check Report per case plus the review list (flagged first). |
 | `src/audit.py`, `src/clerk.py` | JSONL audit log (no IBAN or email); Maria's decision appended as `clerk_decision`; approving a flagged case needs a reason. |
-| `src/evaluate.py` | Field and decision accuracy, false-OK rate, evidence failures, calibration, tokens, time; writes `pilot_results.csv` in our pilot-sheet columns. |
+| `src/evaluate.py` | Field and decision accuracy, false-OK rate, evidence failures, calibration, tokens, time; writes `pilot_results.csv` and compares two saved runs. |
 | `src/run_pilot.py` | One command for all of it (`--offline rules|oracle`, `--pilot`, `--cases`, `--model`, `--direct-tools`). |
 | `streamlit_app.py` | Web app for Maria: review list, report per case with decision buttons, evaluation with downloads, try-an-application box, audit log. Claude mode needs the API key and a group access code in Streamlit secrets. |
 | `src/flow_view.py` + Flow tab | The architecture as a nine-stage flow that replays one case with its real data, timings and tokens; shows planted instructions as ignored (display only). `pipeline.py` now also records time per stage. |
 | `tests/test_streamlit_app.py` | 4 app smoke tests with Streamlit's test harness. |
-| `tests/test_pipeline.py` | 44 offline tests: parsing, evidence, injection, tool failure, unreadable file, summary guard, audit redaction, report, clerk, API wrapper with a fake client, and all 15 cases end to end. |
+| `tests/test_pipeline.py` | Offline tests for parsing, evidence, injection, tool failure, unreadable file, summary guard, audit redaction, reports, clerk, API wrapper with a fake client, and all 18 cases end to end. |
 
 Also: `README.md` (run instructions, layout, known limits), `requirements.txt` (+ `anthropic`),
 `.env.example` (+ `ANTHROPIC_MODEL`), `.gitignore` (+ `runs/`).
 
 ## Results without a key
 
-- `--offline oracle`: 15/15 decisions and reason codes as in `labels.csv` (the plumbing works).
-- `--offline rules`: also 15/15, false-OK 0. Honest consequence: the current cases do not
-  show what the model adds over regex. We need a few harder cases (prose, unusual layouts,
-  OCR noise) for the AI-vs-baseline comparison.
-- 131 tests pass (Angie's 78 + 53 new).
+- `--offline oracle`: 18/18 decisions and reason codes as in `labels.csv` (the plumbing works).
+- `--offline rules`: 16/18 decisions and 15/18 exact reason-code sets match, with false-OK 0.
+  S-016 to S-018 expose the baseline's gaps on prose, conflicting account details and an
+  OCR-like document-header typo.
+  Compare the rules and Claude runs with `python src/evaluate.py <rules-results.json>
+  --compare-with <claude-results.json>`.
+- Run `python -m pytest` for the current suite; Claude is not needed for the offline tests.
 
 ## Still open
 
-The real Claude pilot run (needs a key in someone's `.env`), harder test cases, PDF/scan
-conversion, and real HTTP A2A (time-boxed, optional).
+Run and review the Claude comparison on the challenge cases (needs an API key in `.env`),
+PDF/scan conversion, and real HTTP A2A (time-boxed, optional).
 
 ## Review round 1 (Angie's comments on PR #1)
 

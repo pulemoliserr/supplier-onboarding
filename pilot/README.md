@@ -6,8 +6,8 @@ evaluation and the business case need.
 
 ## How a run is recorded
 
-1. In the app choose **Claude**, enter the access code, pick **Pilot set (7)** (or All 15) and
-   press **Run checks**. Leave "Call tools through the MCP server" on.
+1. In the app choose **Claude**, enter the access code, pick **Pilot set (7)** (or **All labelled cases**),
+   and press **Run checks**. Leave "Call tools through the MCP server" on.
 2. Open the **Evaluation** tab, enter today's prices from the provider's price page, and
    download `pilot_results.csv`, `evaluation.md` and `results.json`. Download the audit log
    from the **Audit log** tab: it is lost when the app restarts.

@@ -114,7 +114,7 @@ with st.sidebar:
                 st.caption("Enter the team's access code to use Claude.")
     use_mcp = st.toggle("Call tools through the MCP server", value=True,
                         help="As in the design. Off: call the same functions directly (faster).")
-    which = st.radio("Cases", ["Pilot set (7)", "All 15", "Choose"], horizontal=True)
+    which = st.radio("Cases", ["Pilot set (7)", "All labelled cases", "Choose"], horizontal=True)
     if which == "Choose":
         case_ids = st.multiselect("Cases", sorted(labels), default=["S-001", "S-009"])
     else:
@@ -369,7 +369,7 @@ with tab_try:
     st.caption(f"This runs as case {FREE_TEXT_CASE_ID}, an ID reserved for free text (S-900 to S-999). It has no "
                "expected answer, is marked free_text in the audit log and is never counted in the evaluation.")
     if mode.startswith("Oracle"):
-        st.warning("The oracle only knows the 15 test cases. Choose the rules baseline or Claude.")
+        st.warning("The oracle only knows the 18 labelled cases. Choose the rules baseline or Claude.")
     elif st.button("Check this application", disabled=mode == "Claude" and not claude_ready):
         res, txt = run_cases([FREE_TEXT_CASE_ID], {FREE_TEXT_CASE_ID: pasted})
         st.session_state.try_result = (res[0], txt[FREE_TEXT_CASE_ID])
