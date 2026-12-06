@@ -197,9 +197,11 @@ def show_case(r, text, key_prefix=""):
             ("Documents", check_line(not checks["documents_missing"], "all three present",
                                      "missing: " + ", ".join(DOC_LABELS[d] for d in checks["documents_missing"]))),
             ("VAT ID", check_line(checks["vat_valid"], "format and check digit correct",
-                                  "missing" if not x.get("vat_id") else "fails the format or check-digit test")),
+                                  "missing" if checks.get("vat_status") == "missing"
+                                  else "fails the format or check-digit test")),
             ("IBAN", check_line(checks["iban_valid"], "checksum correct",
-                                "missing" if not x.get("iban") else "fails the checksum test")),
+                                "missing" if checks.get("iban_status") == "missing"
+                                else "fails the checksum test")),
             ("Existing suppliers", "⚪ not checked" if "lookup_supplier" not in ran else check_line(
                 not sup, "no duplicate, not blocked",
                 "; ".join(f"{m['supplier_id']} ({m['status']}, {m['match_type'].replace('_', ' ')})" for m in sup))),

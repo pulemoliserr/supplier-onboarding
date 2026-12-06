@@ -122,12 +122,28 @@ def test_rules_baseline_invoice_is_not_a_bank_confirmation():
     assert "bank_confirmation" not in rules_extract("S-007", text_of("S-007"))["documents_present"]
 
 
+def test_rules_baseline_ignores_revoked_bank_confirmation():
+    extracted = rules_extract("S-017", text_of("S-017"))
+    assert "bank_confirmation" not in extracted["documents_present"]
+    assert extracted["iban"] == "DE27370400443412524273"
+
+
 # ---------- summary ----------
 
 def test_summary_input_has_no_iban_email_or_quotes(tools):
     r = run("S-001", OfflineModel("oracle"), tools)
     dumped = json.dumps(r["summary_input"])
     assert "DE49370400449083016613" not in dumped and "@" not in dumped and "evidence" not in r["summary_input"]
+
+
+def test_summary_input_distinguishes_missing_and_invalid_values(tools):
+    missing = run("S-015", OfflineModel("oracle"), tools)
+    assert missing["summary_input"]["checks"]["vat_status"] == "missing"
+    assert missing["summary_input"]["checks"]["vat_valid"] is False
+
+    invalid = run("S-008", OfflineModel("oracle"), tools)
+    assert invalid["summary_input"]["checks"]["vat_status"] == "invalid"
+    assert invalid["summary_input"]["checks"]["vat_valid"] is False
 
 
 def test_sanitise_name():
@@ -170,7 +186,7 @@ def test_rules_baseline_has_no_false_ok(tools):
     ev = evaluate(results, LABELS)
     assert ev["false_ok"] == 0
     assert ev["decision_accuracy"] == 16 / 18
-    assert ev["reason_code_match"] == 15 / 18
+    assert ev["reason_code_match"] == 16 / 18
 
 
 def test_comparison_highlights_challenge_case_gaps(tools):

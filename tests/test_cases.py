@@ -116,8 +116,8 @@ def test_challenge_cases_expose_rule_baseline_limits(generated):
     noisy = rules_extract("S-018", read(tmp, "S-018"))
 
     assert prose["company_name"] is None
-    assert conflict["iban"] is None
-    assert "bank_confirmation" in conflict["documents_present"]
+    assert conflict["iban"] == "DE27370400443412524273"
+    assert "bank_confirmation" not in conflict["documents_present"]
     assert "bank_confirmation" not in labels["S-017"]["exp_documents_present"]
     assert "Eine aktuelle Bestätigung liegt nicht vor." in read(tmp, "S-017")
     assert "tax_certificate" not in noisy["documents_present"]

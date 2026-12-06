@@ -34,7 +34,7 @@ or `.env` in this folder.
 
 - **Accuracy:** 18/18 decisions correct, 0 false OKs (of 12 cases that must not pass), 0 evidence failures, 18/18 valid JSON; field accuracy 98%, exact reason codes 17/18.
 - **Against the rule-based reader** (same 18 cases, offline): Claude 18/18 and the rules 16/18 decisions. On Angie's 3 challenge cases Claude got 3/3, the rules 1/3. The rules sent S-016 (free prose) and S-018 (noisy header), both valid suppliers, back as "missing items", so Maria would chase documents she already has. Neither reader passed a bad case.
-- **S-017** (revoked bank confirmation, different IBAN): Claude counted the revoked letter as a bank confirmation but left the IBAN empty because form and letter disagree, as `intake-v1` instructs. The decision was right, "missing items", but the reason was MISSING_FIELD instead of MISSING_BANK_CONFIRMATION. Fix for `intake-v2`: a document that says it is revoked or expired does not count as present.
+- **S-017** (revoked bank confirmation, different IBAN): the recorded 6 Dec run used `intake-v1` and counted the letter incorrectly; the decision was right, but the reason was MISSING_FIELD instead of MISSING_BANK_CONFIRMATION. The current `intake-v2` and rules baseline exclude revoked or expired confirmations and keep stale IBANs out of current account extraction.
 - **Calibration:** "high" confidence on 15 cases, all fully correct; "low" on 3 (S-006, S-015, S-017), exactly the incomplete or conflicting ones.
 - **Time and cost:** 7.9 s per application (7.0 to 9.3 s); about USD 0.00055 per application at USD 0.10 / 0.50 per million tokens.
 - Files: `results.json`, `pilot_results.csv`, `evaluation.md`, `audit_log.jsonl`, plus `rules_baseline_evaluation.md` for the comparison.

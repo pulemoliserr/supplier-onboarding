@@ -15,7 +15,7 @@ from pathlib import Path
 from offline import template_note
 from validate import REQUIRED_DOCUMENTS, REQUIRED_FIELDS, iban_ok, vat_ok
 
-PROMPT_VERSION = "summary-v1"
+PROMPT_VERSION = "summary-v2"
 ROOT = Path(__file__).resolve().parent.parent
 MAX_NOTE_CHARS = 700
 
@@ -50,6 +50,10 @@ def build_summary_input(case_id, extraction, decision, findings, tool_results):
     present = set(extraction.get("documents_present") or [])
     lookup = (tool_results or {}).get("lookup_supplier") or {"matches": []}
     sanctions = (tool_results or {}).get("check_sanctions") or {"hits": []}
+    vat = extraction.get("vat_id")
+    iban = extraction.get("iban")
+    vat_status = "missing" if not vat else ("valid" if vat_ok(vat) else "invalid")
+    iban_status = "missing" if not iban else ("valid" if iban_ok(iban) else "invalid")
     data = {
         "schema_version": "1.1",
         "case_id": case_id,
@@ -57,8 +61,10 @@ def build_summary_input(case_id, extraction, decision, findings, tool_results):
         "reason_codes": codes,
         "company_name": sanitise_name(extraction.get("company_name")),
         "checks": {
-            "vat_valid": bool(extraction.get("vat_id")) and vat_ok(extraction["vat_id"]),
-            "iban_valid": bool(extraction.get("iban")) and iban_ok(extraction["iban"]),
+            "vat_valid": vat_status == "valid",
+            "iban_valid": iban_status == "valid",
+            "vat_status": vat_status,
+            "iban_status": iban_status,
             "documents_missing": [d for d in REQUIRED_DOCUMENTS if d not in present],
             "fields_missing": [f for f in REQUIRED_FIELDS if not extraction.get(f)],
             "evidence_missing": sorted({f["field"] for f in findings
