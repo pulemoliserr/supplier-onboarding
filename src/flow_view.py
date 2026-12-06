@@ -157,9 +157,9 @@ def build_stages(result=None, clerk=None, text=None):
     else:
         rule = _codes(r, source="rule")
         lines = [
-            ("✓ VAT ID valid" if checks["vat_valid"] else ("✗ VAT ID missing" if not x.get("vat_id")
+            ("✓ VAT ID valid" if checks["vat_valid"] else ("✗ VAT ID missing" if checks.get("vat_status") == "missing"
                                                           else f"✗ VAT ID {x.get('vat_id')} fails the check")),
-            ("✓ IBAN checksum correct" if checks["iban_valid"] else ("✗ IBAN missing" if not x.get("iban")
+            ("✓ IBAN checksum correct" if checks["iban_valid"] else ("✗ IBAN missing" if checks.get("iban_status") == "missing"
                                                                      else "✗ IBAN fails the checksum")),
             ("✓ all three documents" if not checks["documents_missing"]
              else "✗ missing: " + ", ".join(DOC_SHORT[d] for d in checks["documents_missing"])),

@@ -66,6 +66,8 @@
       "required": [
         "vat_valid",
         "iban_valid",
+        "vat_status",
+        "iban_status",
         "documents_missing",
         "fields_missing",
         "evidence_missing"
@@ -76,6 +78,14 @@
         },
         "iban_valid": {
           "type": "boolean"
+        },
+        "vat_status": {
+          "type": "string",
+          "enum": ["missing", "invalid", "valid"]
+        },
+        "iban_status": {
+          "type": "string",
+          "enum": ["missing", "invalid", "valid"]
         },
         "documents_missing": {
           "type": "array",

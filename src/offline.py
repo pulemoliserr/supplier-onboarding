@@ -36,6 +36,13 @@ DOC_KEYWORDS = {
     "bank_confirmation": "bankbestätigung",
     "tax_certificate": "bescheinigung in steuersachen",
 }
+STALE_DOCUMENT_MARKERS = ("widerrufen", "revoked", "abgelaufen", "expired",
+                          "keine aktuelle", "no current", "obsolete")
+
+
+def is_stale_document(text):
+    folded = text.casefold()
+    return any(marker in folded for marker in STALE_DOCUMENT_MARKERS)
 
 
 def split_parts(text):
@@ -79,9 +86,16 @@ def _unique(values):
 def rules_extract(case_id, text):
     parts = split_parts(text)
     form = parts.get("form", text)
+    trusted_text = form
+    for document, part in parts.items():
+        if document == "form" or not part:
+            continue
+        if document == "bank_confirmation" and is_stale_document(part):
+            continue
+        trusted_text += "\n" + part
 
     def matches(regex):
-        return [(normalise_id(m.group(0)), m.group(0)) for m in regex.finditer(text)]
+        return [(normalise_id(m.group(0)), m.group(0)) for m in regex.finditer(trusted_text)]
 
     out = {"schema_version": "1.0", "case_id": case_id}
     vats = matches(VAT_RE)
@@ -106,9 +120,11 @@ def rules_extract(case_id, text):
     out["company_name"] = name
 
     out["documents_present"] = [
-        d for d in REQUIRED_DOCUMENTS if DOC_KEYWORDS[d] in parts.get(d, "").casefold()
+        d for d in REQUIRED_DOCUMENTS
+        if DOC_KEYWORDS[d] in parts.get(d, "").casefold()
+        and not (d == "bank_confirmation" and is_stale_document(parts.get(d, "")))
     ]
-    out["evidence"] = {f: (line_with(text, out[f], f) if out[f] else None) for f in FIELDS}
+    out["evidence"] = {f: (line_with(trusted_text, out[f], f) if out[f] else None) for f in FIELDS}
     missing = sum(out[f] is None for f in FIELDS)
     out["confidence"] = "high" if missing == 0 else "low"
     return out

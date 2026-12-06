@@ -11,7 +11,7 @@ from pathlib import Path
 
 from validate import REQUIRED_DOCUMENTS, normalise_id
 
-PROMPT_VERSION = "intake-v1"
+PROMPT_VERSION = "intake-v2"
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ("company_name", "vat_id", "iban", "contact_email")
 
@@ -46,6 +46,8 @@ Rules:
    - "bank_confirmation": a letter from a bank confirming the account holder (Bankbestaetigung)
    - "tax_certificate": a certificate from the tax office (Bescheinigung in Steuersachen)
    A document that is empty, or is something else (for example an invoice), is not present.
+   A bank confirmation that says it is revoked, expired, obsolete, or has no current
+   confirmation is not present. Do not reuse its IBAN as a current account value.
 6. confidence: "high" if all four values are clearly present; "medium" if at least one value
    is uncertain; "low" if a value is missing or ambiguous.
 """
