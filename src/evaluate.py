@@ -179,12 +179,67 @@ def markdown(ev, price_in=None, price_out=None, title="Evaluation"):
     return "\n".join(lines) + "\n"
 
 
+def compare_markdown(baseline, candidate):
+    baseline_cases = {s["case_id"]: s for s in baseline["scores"]}
+    candidate_cases = {s["case_id"]: s for s in candidate["scores"]}
+    if baseline_cases.keys() != candidate_cases.keys():
+        raise ValueError("Runs must contain the same labelled cases to compare.")
+
+    def pct(value):
+        return f"{value * 100:.0f}%"
+
+    baseline_name = ", ".join(baseline["models"])
+    candidate_name = ", ".join(candidate["models"])
+    lines = [
+        "# Run comparison", "",
+        f"Baseline: {baseline_name} · candidate: {candidate_name} · cases: {baseline['cases']}", "",
+        "| Metric | Baseline | Candidate | Change |", "|---|---:|---:|---:|",
+    ]
+    for label, key in (
+        ("Field accuracy", "field_accuracy"),
+        ("Decision accuracy", "decision_accuracy"),
+        ("Exact reason codes", "reason_code_match"),
+    ):
+        change = (candidate[key] - baseline[key]) * 100
+        lines.append(
+            f"| {label} | {pct(baseline[key])} | {pct(candidate[key])} | {change:+.0f} pp |"
+        )
+    for label, key in (("False-OK count", "false_ok"), ("Evidence failures", "evidence_failures")):
+        change = candidate[key] - baseline[key]
+        lines.append(f"| {label} | {baseline[key]} | {candidate[key]} | {change:+d} |")
+
+    challenge_ids = sorted(
+        case_id for case_id, score in baseline_cases.items() if score["difficulty"] == "challenge"
+    )
+    if challenge_ids:
+        lines += [
+            "", "## Challenge cases", "",
+            "| Case | Expected | Baseline decision | Candidate decision | Baseline fields | Candidate fields |",
+            "|---|---|---|---|---:|---:|",
+        ]
+        for case_id in challenge_ids:
+            before, after = baseline_cases[case_id], candidate_cases[case_id]
+            expected = before["expected_decision"]
+            lines.append(
+                f"| {case_id} | {expected} | {before['decision']} | {after['decision']} | "
+                f"{sum(before['fields_ok'].values())}/5 | {sum(after['fields_ok'].values())}/5 |"
+            )
+    return "\n".join(lines) + "\n"
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("results")
+    p.add_argument("--compare-with", metavar="RESULTS", help="compare another run with this baseline")
     p.add_argument("--price-in", type=float)
     p.add_argument("--price-out", type=float)
     a = p.parse_args()
     results = json.loads(Path(a.results).read_text(encoding="utf-8"))
-    ev = evaluate(results, load_labels())
-    print(markdown(ev, a.price_in, a.price_out))
+    labels = load_labels()
+    ev = evaluate(results, labels)
+    if a.compare_with:
+        other_results = json.loads(Path(a.compare_with).read_text(encoding="utf-8"))
+        other = evaluate(other_results, labels)
+        print(compare_markdown(ev, other))
+    else:
+        print(markdown(ev, a.price_in, a.price_out))

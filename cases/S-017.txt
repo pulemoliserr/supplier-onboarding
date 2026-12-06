@@ -1,0 +1,26 @@
+FORM
+Kontakt / contact: service@rheintal-messsysteme.example
+IBAN (bitte genau so uebernehmen): de27 3704 0044 3412 5242 73
+Firmenname: Rheintal Messsysteme GmbH
+USt-IdNr. de 167 513 615
+Anschrift: Hauptstraße 54 in 35515 Kassel
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Kassel
+Firma: Rheintal Messsysteme GmbH
+Sitz: Kassel
+Geschäftsführer: Nora Beck
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Rheintal Messsysteme GmbH
+IBAN: DE78 3704 0044 1672 3268 65
+Diese Bestätigung wurde widerrufen; die alte Kontoverbindung ist geschlossen. Eine aktuelle Bestätigung liegt nicht vor.
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Kassel
+Steuerpflichtiger: Rheintal Messsysteme GmbH
+USt-IdNr.: DE167513615

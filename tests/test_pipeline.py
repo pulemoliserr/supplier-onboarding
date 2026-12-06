@@ -1,5 +1,7 @@
 """The model-facing stages and the full pipeline, all offline (no API key, no network)."""
 import json
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -9,7 +11,7 @@ import intake
 import summary
 from audit import AuditLog, redact_extraction
 from clerk import record
-from evaluate import evaluate, load_labels
+from evaluate import compare_markdown, evaluate, load_labels
 from evidence import check_evidence, locate
 from llm import AnthropicModel, ModelReply
 from offline import OfflineModel, rules_extract, split_parts
@@ -165,7 +167,44 @@ def test_oracle_run_matches_labels(case_id, tools):
 
 def test_rules_baseline_has_no_false_ok(tools):
     results = [run(c, OfflineModel("rules"), tools) for c in sorted(LABELS)]
-    assert evaluate(results, LABELS)["false_ok"] == 0
+    ev = evaluate(results, LABELS)
+    assert ev["false_ok"] == 0
+    assert ev["decision_accuracy"] == 16 / 18
+    assert ev["reason_code_match"] == 15 / 18
+
+
+def test_comparison_highlights_challenge_case_gaps(tools):
+    case_ids = ("S-016", "S-017", "S-018")
+    rules = [run(case_id, OfflineModel("rules"), tools) for case_id in case_ids]
+    oracle = [run(case_id, OfflineModel("oracle"), tools) for case_id in case_ids]
+    rules_ev, oracle_ev = evaluate(rules, LABELS), evaluate(oracle, LABELS)
+
+    report = compare_markdown(rules_ev, oracle_ev)
+
+    assert rules_ev["decision_accuracy"] == 1 / 3
+    assert oracle_ev["decision_accuracy"] == 1
+    assert "offline-rules" in report and "offline-oracle" in report
+    assert all(case_id in report for case_id in case_ids)
+
+
+def test_evaluate_cli_compares_saved_runs(tools, tmp_path):
+    case_ids = ("S-016", "S-017", "S-018")
+    runs = [
+        [run(case_id, OfflineModel(mode), tools) for case_id in case_ids]
+        for mode in ("rules", "oracle")
+    ]
+    paths = [tmp_path / f"{mode}.json" for mode in ("rules", "oracle")]
+    for path, results in zip(paths, runs):
+        path.write_text(json.dumps(results), encoding="utf-8")
+
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "src" / "evaluate.py"), str(paths[0]),
+         "--compare-with", str(paths[1])],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+
+    assert "Decision accuracy | 33% | 100% | +67 pp" in completed.stdout
+    assert "S-018" in completed.stdout
 
 
 def test_unusable_model_answer_is_flagged_not_ok(tools):

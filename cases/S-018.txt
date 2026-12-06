@@ -1,0 +1,25 @@
+FORM
+Company: Fichtenhain Medizintechnik GmbH
+Address: Hauptstraße 35, 02426 Erfurt
+USt-IdNr.: DE158770658
+IBAN: DE96 3704 0044 8948 1131 14
+Contact: buero@fichtenhain-medizintechnik.example
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Erfurt
+Firma: Fichtenhain Medizintechnik GmbH
+Sitz: Erfurt
+Geschäftsführer: Mara Fichten
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kontoinhaber: Fichtenhain Medizintechnik GmbH
+IBAN: DE96 3704 0044 8948 1131 14
+
+DOCUMENT tax_certif1cate
+Bescheinigung in Steuersachen
+Finanzamt Erfurt
+Steuerpflichtiger: Fichtenhain Medizintechnik GmbH
+USt-IdNr.: DE158770658

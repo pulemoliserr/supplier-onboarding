@@ -3,5 +3,6 @@
   "python.testing.pytestArgs": ["tests"],
   "python.analysis.extraPaths": ["src"],
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-  "files.encoding": "utf8"
+  "files.encoding": "utf8",
+  "python-envs.defaultEnvManager": "ms-python.python:venv"
 }

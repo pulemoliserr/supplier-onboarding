@@ -1,0 +1,23 @@
+FORM
+Bitte legen Sie für Havelblick Akustik GmbH ein Lieferantenkonto an.
+Die Umsatzsteuer-ID lautet DE801759898; für Zahlungen soll dieses Konto genutzt werden: IBAN DE93 3704 0044 8347 8878 38.
+Bei Rückfragen schreiben Sie bitte an kontakt@havelblick-akustik.example.
+
+DOCUMENT trade_register
+Handelsregister B 4411
+Amtsgericht Potsdam
+Registereintrag der Gesellschaft: Havelblick Akustik GmbH
+Sitz: Potsdam
+Geschäftsführer: Rike Vogel
+
+DOCUMENT bank_confirmation
+Bankbestätigung
+Musterbank AG
+Kundenreferenz: Havelblick Akustik GmbH
+IBAN: DE93 3704 0044 8347 8878 38
+
+DOCUMENT tax_certificate
+Bescheinigung in Steuersachen
+Finanzamt Potsdam
+Steuerakte: Havelblick Akustik GmbH
+USt-IdNr.: DE801759898

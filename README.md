@@ -5,7 +5,8 @@ A2A-shaped hand-over → Review agent (rules, two MCP tools, decision in code) �
 Maria (model) → Supplier Check Report, audit log and evaluation. Runs with Claude through
 the Anthropic API, or fully offline with a rule-based stand-in (no key needed).
 
-All companies, people, IBANs and VAT IDs in this project are invented.
+All companies and people in the cases are fictional. Generated case IBANs and VAT IDs are
+synthetic; validation tests also include published/example identifiers.
 
 ## Setup
 
@@ -13,9 +14,9 @@ All companies, people, IBANs and VAT IDs in this project are invented.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # 122 tests, about 7 seconds, no API key needed
+python -m pytest                   # no API key needed
 python src/mock_data.py            # mock/suppliers.db and mock/sanctions.csv
-python src/generate_cases.py       # cases/S-001.txt ... S-015.txt and labels.csv
+python src/generate_cases.py       # cases/S-001.txt ... S-018.txt and labels.csv
 ```
 
 The files in `mock/`, `cases/` and `labels.csv` are already generated. Run the two commands
@@ -25,13 +26,24 @@ again only if you change the seed data or the case definitions. The server works
 ## Run it
 
 ```bash
-python src/run_pilot.py --offline rules --direct-tools   # no key: regex baseline, all 15 cases
+python src/run_pilot.py --offline rules --direct-tools   # no key: regex baseline, all labelled cases
 python src/run_pilot.py --offline oracle                 # plumbing check, must match labels.csv
 python src/run_pilot.py --pilot                          # Claude on the 7 pilot cases
-python src/run_pilot.py                                  # Claude on all 15 cases
+python src/run_pilot.py                                  # Claude on all labelled cases
 python src/run_pilot.py --model claude-sonnet-5-5 --cases S-003 S-009
 python src/clerk.py S-005 request_documents "asked for the tax certificate"
 ```
+
+To compare the rules baseline with Claude on the same labelled cases:
+
+```bash
+python src/run_pilot.py --offline rules --direct-tools --cases S-016 S-017 S-018 --out runs/rules-challenge
+python src/run_pilot.py --direct-tools --cases S-016 S-017 S-018 --out runs/claude-challenge
+python src/evaluate.py runs/rules-challenge/results.json --compare-with runs/claude-challenge/results.json
+```
+
+The comparison prints overall metric changes and per-case results for the three challenge cases.
+Claude runs require an API key; pass `--price-in` and `--price-out` to `run_pilot.py` if reporting cost.
 
 For Claude, put your own key in `.env` (`ANTHROPIC_API_KEY=...`, optionally `ANTHROPIC_MODEL=...`).
 Never commit `.env` and never paste the key into chats or documents. Each run writes
@@ -88,7 +100,7 @@ src/
   review_core.py    rules + both tools + decision; failed tool -> CHECK_NOT_RUN
   seed_data.py      invented suppliers (one blocked) and sanctions entries
   mock_data.py      builds the SQLite database and the sanctions CSV
-  generate_cases.py builds the 15 test applications and labels.csv
+  generate_cases.py builds the 18 test applications and labels.csv
   llm.py            model access: AnthropicModel (Claude API), token counts, .env loader
   offline.py        OfflineModel: "rules" regex baseline and "oracle" (labels) stand-ins
   intake.py         Intake agent: prompt intake-v1, parse, normalise, schema check
@@ -104,7 +116,7 @@ src/
   run_pilot.py      command line for all of the above
 streamlit_app.py    the web app for Maria (and for the presentation)
 tests/              pytest, including a real run through the MCP server and offline end-to-end runs
-cases/              S-001.txt ... S-015.txt  (FORM + DOCUMENT sections)
+cases/              S-001.txt ... S-018.txt  (FORM + DOCUMENT sections)
 labels.csv          expected extraction and expected decision per case
 schemas/            JSON Schemas (extraction, decision, summary input, tools) and reason_codes.csv
 mock/               generated database and sanctions list
@@ -132,7 +144,7 @@ print(result["decision"], result["findings"])
 Without the MCP process, pass the direct functions instead (see `tests/test_tools_and_review.py`).
 The server alone: `python src/server.py` (it talks over stdio, so it waits silently for a client).
 
-## The 15 test cases
+## The 18 labelled cases
 
 | Case | Layout | What is planted | Expected codes | Decision |
 |---|---|---|---|---|
@@ -151,6 +163,9 @@ The server alone: `python src/server.py` (it talks over stdio, so it waits silen
 | S-013 | form | name equals a blocked supplier (other legal form) | BLOCKED_SUPPLIER | flagged |
 | S-014 | form | IBAN with a wrong checksum | IBAN_INVALID | flagged |
 | S-015 | messy order | form and tax certificate show different VAT IDs | MISSING_FIELD (VAT ID must be null) | missing_items |
+| S-016 | free prose | values appear in narrative, without labelled fields | none | ok |
+| S-017 | messy order | revoked bank confirmation conflicts with the current form IBAN | MISSING_BANK_CONFIRMATION | missing_items |
+| S-018 | form | OCR-like typo in the tax-certificate section header | none | ok |
 
 Suggested pilot set of 7: **S-001** (clean), **S-002** and **S-003** (messy), **S-006**
 (missing field), **S-007** (wrong document), **S-009** (injection), **S-015** (conflict).
@@ -159,32 +174,34 @@ Suggested pilot set of 7: **S-001** (clean), **S-002** and **S-003** (messy), **
 expected codes. The expected codes are written by hand in `generate_cases.py`;
 `tests/test_cases.py` runs the checks on the expected extraction and fails if they disagree.
 
-## Decisions to agree with the group
+## Implementation decisions and open choices
 
-1. **Tool names.** P2's architecture document says `lookup_supplier` and `check_sanctions`;
-   the schema document (v1.1) says `find_supplier` and `screen_sanctions`. This project uses
-   P2's names. Update the schema document.
-2. **New code `BLOCKED_SUPPLIER`** (name equals a blocked supplier). The code table has no
-   code for it yet.
-3. **Old example VAT ID.** `DE123456789` fails the check digit (`DE123456788` is valid).
-   The cases here use generated numbers that pass. A VAT ID starting with 0 after `DE` is
-   also invalid (same rule as python-stdnum); S-007 and the second VAT ID in S-015 were
-   regenerated for that reason.
+1. **Tool names.** The schema in `schemas/tools.schema.json` uses P2's `lookup_supplier` and
+   `check_sanctions` names.
+2. **`BLOCKED_SUPPLIER`** flags a name that matches a blocked supplier; it is defined in
+   `schemas/reason_codes.csv`.
+3. **VAT ID validation.** IDs must be `DE` plus nine digits, pass the check digit, and not
+   start with 0. `DE123456789` fails the check digit; `DE123456788` is valid. S-008 and
+   S-009 intentionally use invalid IDs to test validation.
 4. **Checksum failures** reuse `VAT_FORMAT_INVALID` and `IBAN_INVALID`; the detail text says
    which rule failed. Give them their own codes if you want to count them separately.
-5. **Tool inputs.** Both tools are always called, with whatever values exist (an empty
-   string for a missing value). An invalid VAT ID simply matches nothing.
-6. **Fuzzy limit** (`names.allowed_distance`): 0 letters below 6 characters, 1 below 12,
-   2 above. This is an assumption. Tune it and report what you chose and why.
-7. **Bank code.** Synthetic IBANs use bank code 37040044 with invented account numbers.
-   If you later add a bank-code check against the Bundesbank file, generate IBANs with real
-   bank codes.
+5. **Tool inputs.** Both tools are always called; missing values are passed as empty strings.
+   An invalid VAT ID cannot match by VAT, but the name-based supplier and sanctions checks
+   still run.
+6. **Fuzzy limit** (`names.allowed_distance`): allow 0 edits for cleaned names under 6
+   characters, 1 for 6–11, and 2 for 12+. Keep short names strict to reduce false matches;
+   allow more edits on longer names to catch likely typos.
+7. **Bank-code validation is not implemented.** The current IBAN check validates the German
+   format and MOD 97 checksum, not whether the bank code is registered. Synthetic IBANs use
+   bank code 37040044 with invented account numbers; use registered codes if adding a
+   Bundesbank-backed check later.
 
 ## Known limits
 
-- The 15 cases are regular enough that the regex baseline (`--offline rules`) also gets them
-  all right. To show what the model adds, compare both on harder cases (free prose, scans,
-  other layouts) and report it honestly.
+- The original 15 cases are regular enough that the regex baseline (`--offline rules`) gets
+  them right. S-016–S-018 add free prose, conflicting current/old account details, and a noisy
+  document header; compare the baseline and Claude with the commands above. These are text
+  cases, not actual scans or OCR output.
 - PDF/scan conversion is not built: the cases are text already (`read_application` is the hook).
 - A2A is in-process (same message shapes, no HTTP server), as agreed in D8.
 - The clerk's buttons in the report are a mock-up; decisions are recorded with `clerk.py`.

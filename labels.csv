@@ -14,3 +14,6 @@ S-012,clean,duplicate_supplier,flagged,DUPLICATE_SUPPLIER,Hartmann Logistik GmbH
 S-013,clean,blocked_supplier_name,flagged,BLOCKED_SUPPLIER,Schwarzmann Handels AG,DE761222022,DE81370400449729975288,kontakt@schwarzmann-handel.example,trade_register;bank_confirmation;tax_certificate
 S-014,clean,iban_invalid,flagged,IBAN_INVALID,Eberle Maschinenbau GmbH,DE633043481,DE53370400443954862058,info@eberle-maschinenbau.example,trade_register;bank_confirmation;tax_certificate
 S-015,messy,conflicting_sources,missing_items,MISSING_FIELD,Krämer Dichtungstechnik GmbH,null,DE77370400440588871803,post@kraemer-dichtungen.example,trade_register;bank_confirmation;tax_certificate
+S-016,challenge,free_prose,ok,,Havelblick Akustik GmbH,DE801759898,DE93370400448347887838,kontakt@havelblick-akustik.example,trade_register;bank_confirmation;tax_certificate
+S-017,challenge,stale_bank_confirmation,missing_items,MISSING_BANK_CONFIRMATION,Rheintal Messsysteme GmbH,DE167513615,DE27370400443412524273,service@rheintal-messsysteme.example,trade_register;tax_certificate
+S-018,challenge,noisy_document_header,ok,,Fichtenhain Medizintechnik GmbH,DE158770658,DE96370400448948113114,buero@fichtenhain-medizintechnik.example,trade_register;bank_confirmation;tax_certificate
